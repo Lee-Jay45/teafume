@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>茶之境 | Teafume</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+
+        :root {
+            --ink: #18251f;
+            --muted: #68736b;
+            --cream: #f5f2e9;
+            --paper: #fbfaf6;
+            --sage: #a8b39b;
+            --deep: #263b31;
+            --line: rgba(24,37,31,.16);
+            --serif: "Noto Serif SC", Georgia, serif;
+            --sans: "DM Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            overflow-x: hidden;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+        }
+
+        .site-header {
+            position: fixed;
+            z-index: 50;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 82px;
+            padding: 0 5.5vw;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background .5s, border-color .5s, backdrop-filter .5s;
+            border-bottom: 1px solid transparent;
+            background: #FFFFFF;
+        }
+
+            .site-header.scrolled {
+                background: #FFFFFF;
+                backdrop-filter: none;
+                border-color: transparent;
+            }
+
+        .logo img {
+            width: 118px;
+            max-height: 48px;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+        .nav-img-list {
+            display: flex;
+            align-items: center;
+            gap: clamp(20px, 3vw, 48px);
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+            .nav-img-list img {
+                height: 23px;
+                width: auto;
+                transition: transform .35s, opacity .35s;
+                opacity: .76;
+            }
+
+            .nav-img-list a:hover img {
+                transform: translateY(-4px) scale(1.08);
+                opacity: 1;
+            }
+
+        .eyebrow {
+            font-size: 11px;
+            letter-spacing: .24em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .serif,
+        .display {
+            font-family: var(--serif);
+            font-weight: 500;
+            letter-spacing: -.055em;
+        }
+
+        .display {
+            letter-spacing: -.065em;
+            line-height: 1.02;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translate3d(0, 48px, 0);
+            filter: blur(9px);
+            transition: opacity .9s cubic-bezier(.16,1,.3,1), transform 1.05s cubic-bezier(.16,1,.3,1), filter 1s;
+        }
+
+            .reveal.in-view {
+                opacity: 1;
+                transform: none;
+                filter: blur(0);
+            }
+
+            .reveal[data-delay="1"] {
+                transition-delay: .12s;
+            }
+
+            .reveal[data-delay="2"] {
+                transition-delay: .24s;
+            }
+
+            .reveal[data-delay="3"] {
+                transition-delay: .36s;
+            }
+
+        .image-reveal {
+            overflow: hidden;
+            clip-path: inset(12% 8% 12% 8% round 2px);
+            transition: clip-path 1.25s cubic-bezier(.16,1,.3,1);
+        }
+
+            .image-reveal.in-view {
+                clip-path: inset(0 0 0 0 round 2px);
+            }
+
+            .image-reveal img {
+                transform: scale(1.16);
+                transition: transform 1.6s cubic-bezier(.16,1,.3,1);
+                will-change: transform;
+            }
+
+            .image-reveal.in-view img {
+                transform: scale(1);
+            }
+
+        .kicker-line {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+            .kicker-line:before {
+                content: "";
+                width: 42px;
+                height: 1px;
+                background: currentColor;
+                opacity: .55;
+            }
+
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            border-block: 1px solid var(--line);
+            padding: 17px 0;
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: .22em;
+        }
+
+            .marquee span {
+                display: inline-block;
+                padding-left: 100%;
+                animation: marquee 24s linear infinite;
+            }
+
+        @keyframes marquee {
+            to {
+                transform: translateX(-100%);
+            }
+        }
+
+        .cursor-dot {
+            position: fixed;
+            z-index: 100;
+            pointer-events: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--sage);
+            mix-blend-mode: multiply;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+        }
+
+        body:hover .cursor-dot {
+            opacity: 1;
+        }
+
+        @media (max-width: 760px) {
+            .site-header {
+                height: 68px;
+                padding: 0 22px;
+            }
+
+            .logo img {
+                width: 94px;
+            }
+
+            .nav-img-list {
+                gap: 15px;
+            }
+
+                .nav-img-list img {
+                    height: 17px;
+                }
+
+            .cursor-dot {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *:before, *:after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+                filter: none;
+            }
+
+            .image-reveal {
+                clip-path: none;
+            }
+
+                .image-reveal img {
+                    transform: none;
+                }
+        }
+
+        .brand-intro {
+            min-height: 100vh;
+            background: var(--deep);
+            color: var(--cream);
+            padding: 23vh 9vw 12vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .brand-intro:after {
+                content: "TEA / FUME";
+                position: absolute;
+                right: -3vw;
+                bottom: -8vw;
+                font-size: 18vw;
+                letter-spacing: -.09em;
+                color: rgba(255,255,255,.045);
+                font-weight: 700;
+            }
+
+            .brand-intro h1 {
+                font-size: clamp(66px, 12vw, 170px);
+                margin: 35px 0 25px;
+                max-width: 1000px;
+            }
+
+                .brand-intro h1 span {
+                    display: inline-block;
+                    animation: rise .95s cubic-bezier(.16,1,.3,1) both;
+                }
+
+                    .brand-intro h1 span:nth-child(2) {
+                        animation-delay: .16s;
+                        color: #c6cfb8;
+                    }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(100%) skewY(7deg);
+                filter: blur(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+                filter: none;
+            }
+        }
+
+        .brand-intro p {
+            max-width: 430px;
+            color: #d1d8ce;
+            line-height: 2;
+            font-size: 15px;
+        }
+
+        .intro-orbit {
+            position: absolute;
+            width: 32vw;
+            aspect-ratio: 1;
+            border: 1px solid rgba(255,255,255,.18);
+            border-radius: 50%;
+            right: 12vw;
+            top: 27vh;
+            animation: orbit 28s linear infinite;
+        }
+
+            .intro-orbit:before,
+            .intro-orbit:after {
+                content: "";
+                position: absolute;
+                border: 1px solid rgba(255,255,255,.13);
+                border-radius: 50%;
+                inset: 12%;
+            }
+
+            .intro-orbit:after {
+                inset: 25%;
+            }
+
+        @keyframes orbit {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .brand-chapter {
+            min-height: 100vh;
+            padding: 15vh 9vw;
+            display: grid;
+            grid-template-columns: .8fr 1.2fr;
+            gap: 9vw;
+            align-items: center;
+            position: relative;
+            scroll-margin-top: 80px;
+        }
+
+            .brand-chapter:nth-of-type(odd) {
+                background: #eeeee6;
+            }
+
+        .chapter-index {
+            font-size: 12px;
+            letter-spacing: .2em;
+            color: var(--muted);
+        }
+
+        .chapter-copy h2 {
+            font-size: clamp(50px, 7vw, 100px);
+            margin: 20px 0 30px;
+        }
+
+        .chapter-copy p {
+            max-width: 470px;
+            color: var(--muted);
+            font-family: var(--serif);
+            font-size: clamp(16px, 1.5vw, 20px);
+            line-height: 2.2;
+            margin: 12px 0;
+        }
+
+        .chapter-visual {
+            position: relative;
+        }
+
+            .chapter-visual img {
+                width: 100%;
+                max-height: 660px;
+                object-fit: cover;
+            }
+
+            .chapter-visual:after {
+                content: attr(data-mark);
+                position: absolute;
+                right: -20px;
+                bottom: -35px;
+                font-family: var(--serif);
+                font-size: clamp(50px, 8vw, 120px);
+                color: rgba(38,59,49,.12);
+                font-weight: 700;
+                pointer-events: none;
+            }
+
+        .chapter-copy .en {
+            font-size: clamp(14px, 2vw, 22px);
+            letter-spacing: .25em;
+            color: #899487;
+        }
+
+        .brand-rail {
+            position: fixed;
+            z-index: 40;
+            left: 28px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: grid;
+            gap: 15px;
+        }
+
+            .brand-rail a {
+                width: 8px;
+                height: 8px;
+                border: 1px solid var(--muted);
+                border-radius: 50%;
+                transition: background .3s, transform .3s;
+            }
+
+                .brand-rail a:hover {
+                    background: var(--ink);
+                    transform: scale(1.5);
+                }
+
+        .brand-end {
+            background: var(--cream);
+            padding: 14vh 9vw;
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 30px;
+        }
+
+            .brand-end h2 {
+                font-size: clamp(44px, 7vw, 94px);
+                margin: 20px 0 0;
+            }
+
+            .brand-end a {
+                border-bottom: 1px solid;
+                padding: 0 0 12px;
+                font-size: 12px;
+                letter-spacing: .15em;
+            }
+
+        @media (max-width: 760px) {
+            .brand-intro {
+                min-height: 85vh;
+                padding: 22vh 26px 90px;
+            }
+
+                .brand-intro h1 {
+                    font-size: 17vw;
+                }
+
+            .intro-orbit {
+                width: 45vw;
+                right: 5vw;
+                top: 48vh;
+            }
+
+            .brand-chapter {
+                padding: 110px 25px;
+                grid-template-columns: 1fr;
+                gap: 35px;
+                min-height: auto;
+            }
+
+            .chapter-copy h2 {
+                font-size: 15vw;
+            }
+
+            .chapter-visual:after {
+                right: 0;
+                bottom: -25px;
+            }
+
+            .brand-rail {
+                left: 9px;
+                gap: 12px;
+            }
+
+            .brand-end {
+                padding: 100px 25px;
+                display: block;
+            }
+
+                .brand-end a {
+                    display: inline-block;
+                    margin-top: 40px;
+                }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a class="logo" href="index.html"><img src="images/logo.png" alt="Teafume"></a>
+        <nav>
+            <ul class="nav-img-list">
+                <li><a href="brand.html"><img src="images/brand.png" alt="Brand"></a></li>
+                <li><a href="product.html"><img src="images/product.png" alt="Product"></a></li>
+                <li><a href="store.html"><img src="images/store.png" alt="Store"></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="cursor-dot"></div>
+
+    <section class="brand-intro">
+        <div class="eyebrow reveal">The spirit of Teafume · 品牌之境</div>
+        <div class="intro-orbit"></div>
+        <h1 class="display"><span>茶之</span><span>境。</span></h1>
+        <p class="reveal" data-delay="2">Tea is more than a drink.<br>It is a moment to return to yourself.</p>
+    </section>
+
+    <nav class="brand-rail">
+        <a href="#logo-story" aria-label="Logo"></a>
+        <a href="#origin-story" aria-label="Origin"></a>
+        <a href="#our-story" aria-label="Story"></a>
+    </nav>
+
+    <section class="brand-chapter" id="logo-story">
+        <div class="chapter-copy">
+            <div class="chapter-index reveal">01 — THE SYMBOL</div>
+            <div class="en reveal" data-delay="1">LOGO INSPIRATION</div>
+            <h2 class="display reveal" data-delay="1">灵感，<br>藏于留白。</h2>
+            <p class="reveal" data-delay="2">Teafume 的 Logo 源于对东方茶盏与氤氲茶香的想象。极简线条勾勒杯盏轮廓，留白处是茶气升腾的呼吸感。</p>
+            <p class="reveal" data-delay="3">它不追求繁复纹样，只用最克制的形态，传达“寻味东方，纯粹如初”的品牌气质。</p>
+        </div>
+        <div class="chapter-visual image-reveal" data-mark="FORM">
+            <img src="images/linggan.png" alt="Teafume Logo 灵感">
+        </div>
+    </section>
+
+    <section class="brand-chapter" id="origin-story">
+        <div class="chapter-copy">
+            <div class="chapter-index reveal">02 — THE BEGINNING</div>
+            <div class="en reveal" data-delay="1">ORIGIN</div>
+            <h2 class="display reveal" data-delay="1">从一片茶叶，<br>重新出发。</h2>
+            <p class="reveal" data-delay="2">Teafume 从一个很小的心愿开始：让年轻人重新喝到一杯干净、纯粹的东方茶。</p>
+            <p class="reveal" data-delay="3">我们走遍高山茶园，寻找最纯粹的原叶，摒弃繁杂修饰，用极简方式呈现茶的本味。</p>
+        </div>
+        <div class="chapter-visual image-reveal" data-mark="ORIGIN">
+            <img src="images/kaichaung.jpg" alt="茶园与品牌开创">
+        </div>
+    </section>
+
+    <section class="brand-chapter" id="our-story">
+        <div class="chapter-copy">
+            <div class="chapter-index reveal">03 — OUR BELIEF</div>
+            <div class="en reveal" data-delay="1">STORY</div>
+            <h2 class="display reveal" data-delay="1">初衷至此，<br>茶香未尽。</h2>
+            <p class="reveal" data-delay="2">Tea 是茶，Fume 是氤氲的茶香。我们希望每一杯茶，都能让人在喧嚣都市中，找到片刻宁静与纯粹。</p>
+            <p class="reveal" data-delay="3">茶不只是饮品，更是一种生活态度。Teafume，寻味东方，纯粹如初。</p>
+        </div>
+        <div class="chapter-visual image-reveal" data-mark="FUME">
+            <img src="images/chuzhong.jpg" alt="Teafume 品牌初衷">
+        </div>
+    </section>
+
+    <section class="brand-end">
+        <div>
+            <div class="eyebrow reveal">Teafume / 寻味东方</div>
+            <h2 class="display reveal" data-delay="1">Keep it pure.<br>Keep it close.</h2>
+        </div>
+        <a class="reveal" data-delay="2" href="product.html">DISCOVER OUR TEA ↗</a>
+    </section>
+
+    <script>
+                (() => {
+                    const h = document.querySelector('.site-header');
+                    const uh = () => h?.classList.toggle('scrolled', scrollY > 24);
+                    addEventListener('scroll', uh, { passive: true });
+                    uh();
+
+                    const io = new IntersectionObserver(es => es.forEach(e => {
+                        if (e.isIntersecting) {
+                            e.target.classList.add('in-view');
+                            io.unobserve(e.target);
+                        }
+                    }), { threshold: .13, rootMargin: '0px 0px -7% 0px' });
+                    document.querySelectorAll('.reveal,.image-reveal').forEach(e => io.observe(e));
+
+                    const dot = document.querySelector('.cursor-dot');
+                    if (dot && matchMedia('(pointer:fine)').matches) {
+                        addEventListener('pointermove', e => {
+                            dot.style.left = e.clientX + 'px';
+                            dot.style.top = e.clientY + 'px';
+                        });
+                    }
+
+                    document.querySelectorAll('[data-parallax]').forEach(el => {
+                        let s = +(el.dataset.parallax || .1);
+                        const m = () => {
+                            let r = el.getBoundingClientRect();
+                            el.style.setProperty('--py', (-(r.top + r.height / 2 - innerHeight / 2) * s) + 'px');
+                        };
+                        addEventListener('scroll', m, { passive: true });
+                        m();
+                    });
+                })();
+    </script>
+</body>
+</html>

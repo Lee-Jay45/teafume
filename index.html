@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Teafume | 寻味东方</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+
+        :root {
+            --ink: #18251f;
+            --muted: #68736b;
+            --cream: #f5f2e9;
+            --paper: #fbfaf6;
+            --sage: #a8b39b;
+            --deep: #263b31;
+            --line: rgba(24,37,31,.16);
+            --serif: "Noto Serif SC", Georgia, serif;
+            --sans: "DM Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            overflow-x: hidden;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+        }
+
+        .site-header {
+            position: fixed;
+            z-index: 50;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 82px;
+            padding: 0 5.5vw;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background .5s, border-color .5s, backdrop-filter .5s;
+            border-bottom: 1px solid transparent;
+            background: #FFFFFF;
+        }
+
+            .site-header.scrolled {
+                background: #FFFFFF;
+                backdrop-filter: none;
+                border-color: transparent;
+            }
+
+        .logo img {
+            width: 118px;
+            max-height: 48px;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+        .nav-img-list {
+            display: flex;
+            align-items: center;
+            gap: clamp(20px, 3vw, 48px);
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+            .nav-img-list img {
+                height: 23px;
+                width: auto;
+                transition: transform .35s, opacity .35s;
+                opacity: .76;
+            }
+
+            .nav-img-list a:hover img {
+                transform: translateY(-4px) scale(1.08);
+                opacity: 1;
+            }
+
+        .eyebrow {
+            font-size: 11px;
+            letter-spacing: .24em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .serif,
+        .display {
+            font-family: var(--serif);
+            font-weight: 500;
+            letter-spacing: -.055em;
+        }
+
+        .display {
+            letter-spacing: -.065em;
+            line-height: 1.02;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translate3d(0, 48px, 0);
+            filter: blur(9px);
+            transition: opacity .9s cubic-bezier(.16,1,.3,1), transform 1.05s cubic-bezier(.16,1,.3,1), filter 1s;
+        }
+
+            .reveal.in-view {
+                opacity: 1;
+                transform: none;
+                filter: blur(0);
+            }
+
+            .reveal[data-delay="1"] {
+                transition-delay: .12s;
+            }
+
+            .reveal[data-delay="2"] {
+                transition-delay: .24s;
+            }
+
+            .reveal[data-delay="3"] {
+                transition-delay: .36s;
+            }
+
+        .image-reveal {
+            overflow: hidden;
+            clip-path: inset(12% 8% 12% 8% round 2px);
+            transition: clip-path 1.25s cubic-bezier(.16,1,.3,1);
+        }
+
+            .image-reveal.in-view {
+                clip-path: inset(0 0 0 0 round 2px);
+            }
+
+            .image-reveal img {
+                transform: scale(1.16);
+                transition: transform 1.6s cubic-bezier(.16,1,.3,1);
+                will-change: transform;
+            }
+
+            .image-reveal.in-view img {
+                transform: scale(1);
+            }
+
+        .kicker-line {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+            .kicker-line:before {
+                content: "";
+                width: 42px;
+                height: 1px;
+                background: currentColor;
+                opacity: .55;
+            }
+
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            border-block: 1px solid var(--line);
+            padding: 17px 0;
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: .22em;
+        }
+
+            .marquee span {
+                display: inline-block;
+                padding-left: 100%;
+                animation: marquee 24s linear infinite;
+            }
+
+        @keyframes marquee {
+            to {
+                transform: translateX(-100%);
+            }
+        }
+
+        .cursor-dot {
+            position: fixed;
+            z-index: 100;
+            pointer-events: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--sage);
+            mix-blend-mode: multiply;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+        }
+
+        body:hover .cursor-dot {
+            opacity: 1;
+        }
+
+        @media (max-width: 760px) {
+            .site-header {
+                height: 68px;
+                padding: 0 22px;
+            }
+
+            .logo img {
+                width: 94px;
+            }
+
+            .nav-img-list {
+                gap: 15px;
+            }
+
+                .nav-img-list img {
+                    height: 17px;
+                }
+
+            .cursor-dot {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *:before, *:after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+                filter: none;
+            }
+
+            .image-reveal {
+                clip-path: none;
+            }
+
+                .image-reveal img {
+                    transform: none;
+                }
+        }
+
+        .hero-home {
+            min-height: 125vh;
+            position: relative;
+            padding: 150px 8vw 80px;
+            background: var(--cream);
+            overflow: hidden;
+        }
+
+        .hero-copy {
+            position: relative;
+            z-index: 4;
+            max-width: 800px;
+            margin: 5vh 0 0 4vw;
+        }
+
+            .hero-copy h1 {
+                font-size: clamp(62px, 11vw, 166px);
+                margin: 24px 0 20px;
+                line-height: .94;
+            }
+
+                .hero-copy h1 .line {
+                    display: block;
+                    overflow: hidden;
+                }
+
+                    .hero-copy h1 .line span {
+                        display: block;
+                        animation: wordUp 1.15s cubic-bezier(.16,1,.3,1) both;
+                        animation-delay: var(--d);
+                    }
+
+        @keyframes wordUp {
+            from {
+                transform: translateY(115%) rotate(3deg);
+                opacity: 0;
+                filter: blur(12px);
+            }
+
+            to {
+                transform: none;
+                opacity: 1;
+                filter: blur(0);
+            }
+        }
+
+        .hero-copy p {
+            max-width: 380px;
+            line-height: 2;
+            color: var(--muted);
+            font-size: 15px;
+            margin-left: 7px;
+        }
+
+        .hero-art {
+            position: absolute;
+            right: 7vw;
+            top: 15vh;
+            width: min(40vw, 590px);
+            height: 78vh;
+            z-index: 2;
+        }
+
+            .hero-art .cow {
+                position: absolute;
+                width: 39%;
+                right: 0;
+                top: 3%;
+                z-index: 3;
+                mix-blend-mode: multiply;
+                animation: float 7s ease-in-out infinite;
+            }
+
+            .hero-art .cup {
+                position: absolute;
+                width: 75%;
+                left: 0;
+                bottom: 4%;
+                mix-blend-mode: multiply;
+                animation: float 8s ease-in-out -2s infinite;
+            }
+
+            .hero-art .drink {
+                position: absolute;
+                width: 39%;
+                right: 8%;
+                bottom: 12%;
+                z-index: 4;
+                mix-blend-mode: multiply;
+                transform: rotate(8deg);
+                animation: float 6s ease-in-out -1s infinite;
+            }
+
+            .hero-art:before {
+                content: "";
+                position: absolute;
+                width: 80%;
+                aspect-ratio: 1;
+                border-radius: 50%;
+                background: #dfe3d6;
+                right: 0;
+                top: 12%;
+            }
+
+        @keyframes float {
+            50% {
+                translate: 0 -18px;
+                rotate: 1deg;
+            }
+        }
+
+        .hero-stamp {
+            position: absolute;
+            right: 5vw;
+            bottom: 9vh;
+            z-index: 5;
+            font-size: 10px;
+            letter-spacing: .25em;
+            writing-mode: vertical-rl;
+            color: var(--muted);
+        }
+
+        .hero-bottom {
+            position: absolute;
+            left: 8vw;
+            bottom: 7vh;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 10px;
+            letter-spacing: .2em;
+            color: var(--muted);
+        }
+
+        .scroll-mark {
+            height: 52px;
+            width: 1px;
+            background: var(--line);
+            overflow: hidden;
+        }
+
+            .scroll-mark:after {
+                content: "";
+                display: block;
+                width: 1px;
+                height: 30px;
+                background: var(--ink);
+                animation: scrollline 1.5s ease-in-out infinite;
+            }
+
+        @keyframes scrollline {
+            from {
+                transform: translateY(-32px);
+            }
+
+            to {
+                transform: translateY(55px);
+            }
+        }
+
+        .manifesto {
+            padding: 18vh 12vw 17vh;
+            background: var(--paper);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8vw;
+            align-items: center;
+        }
+
+            .manifesto h2 {
+                font-size: clamp(38px, 5vw, 72px);
+                max-width: 650px;
+                margin: 20px 0;
+            }
+
+            .manifesto p {
+                font-family: var(--serif);
+                font-size: clamp(18px, 2vw, 25px);
+                line-height: 2;
+                color: var(--muted);
+                max-width: 480px;
+            }
+
+        .manifesto-visual {
+            position: relative;
+        }
+
+            .manifesto-visual img {
+                width: 100%;
+                max-height: 620px;
+                object-fit: cover;
+            }
+
+        .float-note {
+            position: absolute;
+            right: -24px;
+            bottom: 30px;
+            background: var(--deep);
+            color: var(--cream);
+            padding: 25px 28px;
+            font-size: 12px;
+            letter-spacing: .16em;
+        }
+
+        .home-products {
+            padding: 13vh 7vw 16vh;
+            background: #e9e9df;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            margin-bottom: 70px;
+        }
+
+            .section-head h2 {
+                font-size: clamp(48px, 7vw, 100px);
+                margin: 12px 0 0;
+            }
+
+        .product-tease {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .tease-card {
+            position: relative;
+            min-height: 440px;
+            background: #f7f4eb;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            transition: transform .5s;
+        }
+
+            .tease-card:hover {
+                transform: translateY(-12px);
+            }
+
+            .tease-card img {
+                width: 100%;
+                height: 310px;
+                object-fit: contain;
+                mix-blend-mode: multiply;
+                transition: transform .8s cubic-bezier(.16,1,.3,1);
+            }
+
+            .tease-card:hover img {
+                transform: scale(1.08) rotate(-3deg);
+            }
+
+            .tease-card h3 {
+                font-family: var(--serif);
+                font-size: 25px;
+                font-weight: 500;
+                margin: 10px 0 3px;
+            }
+
+            .tease-card p {
+                font-size: 12px;
+                color: var(--muted);
+                margin: 0;
+            }
+
+        .tease-no {
+            font-size: 10px;
+            letter-spacing: .18em;
+            color: var(--muted);
+        }
+
+        .closing {
+            min-height: 70vh;
+            background: var(--deep);
+            color: var(--cream);
+            padding: 15vh 8vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+            .closing h2 {
+                font-size: clamp(55px, 10vw, 140px);
+                max-width: 1000px;
+                margin: 30px 0;
+            }
+
+            .closing a {
+                width: max-content;
+                border: 1px solid rgba(255,255,255,.5);
+                border-radius: 50px;
+                padding: 16px 25px;
+                font-size: 12px;
+                letter-spacing: .14em;
+                transition: background .3s, color .3s;
+            }
+
+                .closing a:hover {
+                    background: var(--cream);
+                    color: var(--deep);
+                }
+
+        @media (max-width: 760px) {
+            .hero-home {
+                min-height: 112vh;
+                padding: 135px 25px 50px;
+            }
+
+            .hero-copy {
+                margin: 4vh 0 0;
+            }
+
+                .hero-copy h1 {
+                    font-size: 18vw;
+                }
+
+                .hero-copy p {
+                    font-size: 13px;
+                    max-width: 270px;
+                }
+
+            .hero-art {
+                width: 70vw;
+                height: 46vh;
+                right: 2vw;
+                top: 49vh;
+            }
+
+            .hero-stamp {
+                right: 20px;
+                bottom: 12vh;
+            }
+
+            .hero-bottom {
+                left: 25px;
+                bottom: 4vh;
+            }
+
+            .manifesto {
+                padding: 100px 25px;
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .float-note {
+                right: 0;
+            }
+
+            .home-products {
+                padding: 90px 22px;
+            }
+
+            .section-head {
+                display: block;
+                margin-bottom: 35px;
+            }
+
+            .product-tease {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .tease-card {
+                min-height: 300px;
+                padding: 12px;
+            }
+
+                .tease-card img {
+                    height: 200px;
+                }
+
+                .tease-card h3 {
+                    font-size: 20px;
+                }
+
+            .closing {
+                min-height: 60vh;
+                padding: 100px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a class="logo" href="index.html"><img src="images/logo.png" alt="Teafume"></a>
+        <nav>
+            <ul class="nav-img-list">
+                <li><a href="brand.html"><img src="images/brand.png" alt="Brand"></a></li>
+                <li><a href="product.html"><img src="images/product.png" alt="Product"></a></li>
+                <li><a href="store.html"><img src="images/store.png" alt="Store"></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="cursor-dot"></div>
+
+    <section class="hero-home">
+        <div class="hero-copy">
+            <div class="eyebrow kicker-line reveal">A quiet taste of the East · 01 / 04</div>
+            <h1 class="display">
+                <span class="line"><span style="--d:.1s">寻味东方，</span></span>
+                <span class="line"><span style="--d:.24s">纯粹如初。</span></span>
+            </h1>
+            <p class="reveal" data-delay="2">从一片茶叶开始，回到茶最本真的味道。让日常慢下来，让每一口都留有余韵。</p>
+        </div>
+
+        <div class="hero-art">
+            <img class="cow" src="images/cow.png" alt="" data-parallax=".08">
+            <img class="cup" src="images/cup.png" alt="Teafume tea cup" data-parallax=".16">
+            <img class="drink" src="images/drink.png" alt="Tea drink" data-parallax=".1">
+        </div>
+
+        <div class="hero-stamp">TEAFUME · PURE TEA, PURE MOMENT</div>
+
+        <div class="hero-bottom">
+            <div class="scroll-mark"></div>
+            SCROLL TO DISCOVER
+        </div>
+    </section>
+
+    <div class="marquee">
+        <span>TEAFUME · 寻味东方 · 纯粹如初 · TEAFUME · 寻味东方 · 纯粹如初 · TEAFUME · 寻味东方 · 纯粹如初 · </span>
+    </div>
+
+    <section class="manifesto">
+        <div>
+            <div class="eyebrow reveal">Our philosophy / 品牌理念</div>
+            <h2 class="display reveal" data-delay="1">让一杯茶，<br>成为片刻宁静。</h2>
+            <p class="reveal" data-delay="2">Teafume 从一个很小的心愿开始：让年轻人重新喝到一杯干净、纯粹的东方茶。我们不追逐复杂的修饰，只走茶园、选原叶、做减法。</p>
+        </div>
+        <div class="manifesto-visual image-reveal">
+            <img src="images/house.png" alt="Teafume 茶室">
+            <div class="float-note">SLOW DOWN.<br>TAKE A SIP.</div>
+        </div>
+    </section>
+
+    <section class="home-products">
+        <div class="section-head">
+            <div>
+                <div class="eyebrow reveal">Selected tea / 精选茶饮</div>
+                <h2 class="display reveal" data-delay="1">四种风味，<br>四段日常。</h2>
+            </div>
+            <a class="eyebrow reveal" href="product.html">EXPLORE ALL ↗</a>
+        </div>
+
+        <div class="product-tease">
+            <a class="tease-card reveal" href="product.html#citrus">
+                <span class="tease-no">01 / CITRUS</span>
+                <img src="images/tea1.jpg" alt="橘茶">
+                <div>
+                    <h3>橘茶</h3>
+                    <p>阳光与果香</p>
+                </div>
+            </a>
+
+            <a class="tease-card reveal" data-delay="1" href="product.html#latte">
+                <span class="tease-no">02 / LATTE</span>
+                <img src="images/tea2.jpg" alt="拿铁">
+                <div>
+                    <h3>拿铁</h3>
+                    <p>茶与奶的完美交融</p>
+                </div>
+            </a>
+
+            <a class="tease-card reveal" data-delay="2" href="product.html#ginger">
+                <span class="tease-no">03 / GINGER</span>
+                <img src="images/tea3.jpg" alt="姜茶">
+                <div>
+                    <h3>姜茶</h3>
+                    <p>温暖的辛香</p>
+                </div>
+            </a>
+
+            <a class="tease-card reveal" data-delay="3" href="product.html#apple">
+                <span class="tease-no">04 / APPLE</span>
+                <img src="images/tea4.jpg" alt="苹果红茶">
+                <div>
+                    <h3>苹果红茶</h3>
+                    <p>清脆爽口</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="closing">
+        <div class="eyebrow reveal">Find your own tea moment</div>
+        <h2 class="display reveal" data-delay="1">A little pause.<br>A deeper taste.</h2>
+        <a class="reveal" data-delay="2" href="store.html">FIND A TEA ROOM ↗</a>
+    </section>
+
+    <script>
+                (() => {
+                    const h = document.querySelector('.site-header');
+                    const uh = () => h?.classList.toggle('scrolled', scrollY > 24);
+                    addEventListener('scroll', uh, { passive: true });
+                    uh();
+
+                    const io = new IntersectionObserver(es => es.forEach(e => {
+                        if (e.isIntersecting) {
+                            e.target.classList.add('in-view');
+                            io.unobserve(e.target);
+                        }
+                    }), { threshold: .13, rootMargin: '0px 0px -7% 0px' });
+                    document.querySelectorAll('.reveal,.image-reveal').forEach(e => io.observe(e));
+
+                    const dot = document.querySelector('.cursor-dot');
+                    if (dot && matchMedia('(pointer:fine)').matches) {
+                        addEventListener('pointermove', e => {
+                            dot.style.left = e.clientX + 'px';
+                            dot.style.top = e.clientY + 'px';
+                        });
+                    }
+
+                    document.querySelectorAll('[data-parallax]').forEach(el => {
+                        let s = +(el.dataset.parallax || .1);
+                        const m = () => {
+                            let r = el.getBoundingClientRect();
+                            el.style.setProperty('--py', (-(r.top + r.height / 2 - innerHeight / 2) * s) + 'px');
+                        };
+                        addEventListener('scroll', m, { passive: true });
+                        m();
+                    });
+                })();
+    </script>
+</body>
+</html>

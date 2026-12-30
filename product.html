@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>茶之味 | Teafume</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+
+        :root {
+            --ink: #18251f;
+            --muted: #68736b;
+            --cream: #f5f2e9;
+            --paper: #fbfaf6;
+            --sage: #a8b39b;
+            --deep: #263b31;
+            --line: rgba(24,37,31,.16);
+            --serif: "Noto Serif SC", Georgia, serif;
+            --sans: "DM Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            overflow-x: hidden;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+        }
+
+        .site-header {
+            position: fixed;
+            z-index: 50;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 82px;
+            padding: 0 5.5vw;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background .5s, border-color .5s, backdrop-filter .5s;
+            border-bottom: 1px solid transparent;
+            background: #FFFFFF;
+        }
+
+            .site-header.scrolled {
+                background: #FFFFFF;
+                backdrop-filter: none;
+                border-color: transparent;
+            }
+
+        .logo img {
+            width: 118px;
+            max-height: 48px;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+        .nav-img-list {
+            display: flex;
+            align-items: center;
+            gap: clamp(20px, 3vw, 48px);
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+            .nav-img-list img {
+                height: 23px;
+                width: auto;
+                transition: transform .35s, opacity .35s;
+                opacity: .76;
+            }
+
+            .nav-img-list a:hover img {
+                transform: translateY(-4px) scale(1.08);
+                opacity: 1;
+            }
+
+        .eyebrow {
+            font-size: 11px;
+            letter-spacing: .24em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .serif,
+        .display {
+            font-family: var(--serif);
+            font-weight: 500;
+            letter-spacing: -.055em;
+        }
+
+        .display {
+            letter-spacing: -.065em;
+            line-height: 1.02;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translate3d(0, 48px, 0);
+            filter: blur(9px);
+            transition: opacity .9s cubic-bezier(.16,1,.3,1), transform 1.05s cubic-bezier(.16,1,.3,1), filter 1s;
+        }
+
+            .reveal.in-view {
+                opacity: 1;
+                transform: none;
+                filter: blur(0);
+            }
+
+            .reveal[data-delay="1"] {
+                transition-delay: .12s;
+            }
+
+            .reveal[data-delay="2"] {
+                transition-delay: .24s;
+            }
+
+            .reveal[data-delay="3"] {
+                transition-delay: .36s;
+            }
+
+        .image-reveal {
+            overflow: hidden;
+            clip-path: inset(12% 8% 12% 8% round 2px);
+            transition: clip-path 1.25s cubic-bezier(.16,1,.3,1);
+        }
+
+            .image-reveal.in-view {
+                clip-path: inset(0 0 0 0 round 2px);
+            }
+
+            .image-reveal img {
+                transform: scale(1.16);
+                transition: transform 1.6s cubic-bezier(.16,1,.3,1);
+                will-change: transform;
+            }
+
+            .image-reveal.in-view img {
+                transform: scale(1);
+            }
+
+        .kicker-line {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+            .kicker-line:before {
+                content: "";
+                width: 42px;
+                height: 1px;
+                background: currentColor;
+                opacity: .55;
+            }
+
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            border-block: 1px solid var(--line);
+            padding: 17px 0;
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: .22em;
+        }
+
+            .marquee span {
+                display: inline-block;
+                padding-left: 100%;
+                animation: marquee 24s linear infinite;
+            }
+
+        @keyframes marquee {
+            to {
+                transform: translateX(-100%);
+            }
+        }
+
+        .cursor-dot {
+            position: fixed;
+            z-index: 100;
+            pointer-events: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--sage);
+            mix-blend-mode: multiply;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+        }
+
+        body:hover .cursor-dot {
+            opacity: 1;
+        }
+
+        @media (max-width: 760px) {
+            .site-header {
+                height: 68px;
+                padding: 0 22px;
+            }
+
+            .logo img {
+                width: 94px;
+            }
+
+            .nav-img-list {
+                gap: 15px;
+            }
+
+                .nav-img-list img {
+                    height: 17px;
+                }
+
+            .cursor-dot {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *:before, *:after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+                filter: none;
+            }
+
+            .image-reveal {
+                clip-path: none;
+            }
+
+                .image-reveal img {
+                    transform: none;
+                }
+        }
+
+        .product-hero {
+            min-height: 78vh;
+            padding: 23vh 8vw 10vh;
+            background: var(--cream);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .product-hero h1 {
+                font-size: clamp(70px, 13vw, 180px);
+                margin: 25px 0 15px;
+            }
+
+            .product-hero p {
+                font-family: var(--serif);
+                font-size: clamp(17px, 2vw, 24px);
+                color: var(--muted);
+                max-width: 430px;
+                line-height: 2;
+            }
+
+        .hero-splash {
+            position: absolute;
+            width: 38vw;
+            aspect-ratio: 1;
+            right: 9vw;
+            top: 17vh;
+            border-radius: 50%;
+            background: #dfe4d8;
+            filter: blur(1px);
+        }
+
+            .hero-splash:after {
+                content: "";
+                position: absolute;
+                inset: 13%;
+                border: 1px solid rgba(38,59,49,.2);
+                border-radius: 50%;
+                animation: spin 24s linear infinite;
+            }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .product-stage {
+            padding: 5vh 7vw 14vh;
+        }
+
+        .product-card {
+            min-height: 88vh;
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            align-items: center;
+            gap: 7vw;
+            padding: 9vh 2vw;
+            border-bottom: 1px solid var(--line);
+            scroll-margin-top: 75px;
+        }
+
+            .product-card:nth-child(even) {
+                grid-template-columns: .95fr 1.05fr;
+            }
+
+                .product-card:nth-child(even) .product-photo {
+                    order: 2;
+                }
+
+        .product-photo {
+            height: min(68vh, 700px);
+            position: relative;
+            background: #eeeee6;
+            overflow: hidden;
+            display: grid;
+            place-items: center;
+        }
+
+            .product-photo:before {
+                content: "";
+                position: absolute;
+                width: 75%;
+                aspect-ratio: 1;
+                border: 1px solid rgba(38,59,49,.14);
+                border-radius: 50%;
+                transition: transform 1.3s cubic-bezier(.16,1,.3,1);
+            }
+
+            .product-photo img {
+                position: relative;
+                width: 82%;
+                height: 82%;
+                object-fit: contain;
+                mix-blend-mode: multiply;
+                transition: transform 1.2s cubic-bezier(.16,1,.3,1);
+                filter: drop-shadow(0 25px 20px rgba(32,40,32,.1));
+            }
+
+            .product-photo:hover img {
+                transform: scale(1.09) rotate(-5deg);
+            }
+
+            .product-photo:hover:before {
+                transform: scale(1.2) rotate(35deg);
+            }
+
+        .product-copy {
+            padding: 30px 0;
+        }
+
+        .product-no {
+            font-size: 11px;
+            letter-spacing: .22em;
+            color: var(--muted);
+        }
+
+        .product-copy h2 {
+            font-size: clamp(56px, 8vw, 110px);
+            margin: 25px 0 8px;
+        }
+
+        .product-copy .tagline {
+            font-family: var(--serif);
+            font-size: clamp(19px, 2.2vw, 28px);
+            color: #899487;
+            margin: 0 0 25px;
+        }
+
+        .product-copy p {
+            max-width: 430px;
+            line-height: 2.1;
+            color: var(--muted);
+            font-family: var(--serif);
+            font-size: 17px;
+        }
+
+        .detail-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1px solid var(--ink);
+            padding: 15px 0;
+            margin-top: 28px;
+            font-size: 11px;
+            letter-spacing: .16em;
+            cursor: pointer;
+            background: none;
+        }
+
+            .detail-link b {
+                font-size: 20px;
+                font-weight: 400;
+                transition: transform .3s;
+            }
+
+            .detail-link:hover b {
+                transform: translate(5px, -5px);
+            }
+
+        .product-modal {
+            position: fixed;
+            z-index: 100;
+            inset: 0;
+            background: rgba(17,28,22,.88);
+            color: var(--cream);
+            display: grid;
+            place-items: center;
+            padding: 25px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .5s, visibility .5s;
+            backdrop-filter: blur(14px);
+        }
+
+            .product-modal.open {
+                opacity: 1;
+                visibility: visible;
+            }
+
+        .modal-inner {
+            width: min(900px, 100%);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 6vw;
+            transform: translateY(35px) scale(.97);
+            transition: transform .65s cubic-bezier(.16,1,.3,1);
+        }
+
+        .product-modal.open .modal-inner {
+            transform: none;
+        }
+
+        .modal-inner img {
+            width: 100%;
+            max-height: 65vh;
+            object-fit: contain;
+            mix-blend-mode: screen;
+        }
+
+        .modal-inner h3 {
+            font-size: clamp(48px, 7vw, 85px);
+            margin: 20px 0;
+        }
+
+        .modal-inner p {
+            line-height: 2;
+            color: #c6d0c7;
+            font-family: var(--serif);
+        }
+
+        .modal-close {
+            position: absolute;
+            right: 5vw;
+            top: 4vh;
+            border: 1px solid rgba(255,255,255,.5);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            background: transparent;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 760px) {
+            .product-hero {
+                min-height: 68vh;
+                padding: 22vh 25px 70px;
+            }
+
+                .product-hero h1 {
+                    font-size: 19vw;
+                }
+
+            .hero-splash {
+                width: 55vw;
+                right: 4vw;
+                top: 42vh;
+            }
+
+            .product-stage {
+                padding: 20px 20px 80px;
+            }
+
+            .product-card,
+            .product-card:nth-child(even) {
+                min-height: auto;
+                padding: 80px 0;
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+                .product-card:nth-child(even) .product-photo {
+                    order: 0;
+                }
+
+            .product-photo {
+                height: 53vh;
+            }
+
+            .product-copy {
+                padding: 0 5px;
+            }
+
+                .product-copy h2 {
+                    font-size: 17vw;
+                }
+
+            .modal-inner {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                max-width: 450px;
+            }
+
+                .modal-inner img {
+                    max-height: 36vh;
+                }
+
+                .modal-inner h3 {
+                    font-size: 50px;
+                    margin: 5px 0;
+                }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a class="logo" href="index.html"><img src="images/logo.png" alt="Teafume"></a>
+        <nav>
+            <ul class="nav-img-list">
+                <li><a href="brand.html"><img src="images/brand.png" alt="Brand"></a></li>
+                <li><a href="product.html"><img src="images/product.png" alt="Product"></a></li>
+                <li><a href="store.html"><img src="images/store.png" alt="Store"></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="cursor-dot"></div>
+
+    <section class="product-hero">
+        <div class="eyebrow reveal">Tea collection / 茶之味</div>
+        <div class="hero-splash"></div>
+        <h1 class="display reveal" data-delay="1">一口入境。</h1>
+        <p class="reveal" data-delay="2">从清亮果香，到温柔茶乳。循着风味，找到属于自己的那一杯。</p>
+    </section>
+
+    <div class="marquee">
+        <span>FOUR FLAVOURS · FOUR MOMENTS · TEAFUME · FOUR FLAVOURS · FOUR MOMENTS · TEAFUME · </span>
+    </div>
+
+    <main class="product-stage">
+        <article class="product-card" id="citrus">
+            <div class="product-photo image-reveal">
+                <img src="images/tea1.jpg" alt="橘茶" loading="lazy">
+            </div>
+            <div class="product-copy">
+                <div class="product-no reveal">01 / CITRUS TEA</div>
+                <h2 class="display reveal" data-delay="1">橘茶</h2>
+                <div class="tagline reveal" data-delay="2">阳光与果香</div>
+                <p class="reveal" data-delay="2">以清亮柑橘调和茶汤，入口明亮，尾韵清爽</p>
+                <button class="detail-link reveal" data-delay="3" data-product="citrus">EXPLORE THE FLAVOUR <b>↗</b></button>
+            </div>
+        </article>
+
+        <article class="product-card" id="latte">
+            <div class="product-photo image-reveal">
+                <img src="images/tea2.jpg" alt="拿铁" loading="lazy">
+            </div>
+            <div class="product-copy">
+                <div class="product-no reveal">02 / TEA LATTE</div>
+                <h2 class="display reveal" data-delay="1">拿铁</h2>
+                <div class="tagline reveal" data-delay="2">茶与奶的完美交融</div>
+                <p class="reveal" data-delay="2">厚乳与茶香层层叠合，绵密顺滑，温柔悠长</p>
+                <button class="detail-link reveal" data-delay="3" data-product="latte">EXPLORE THE FLAVOUR <b>↗</b></button>
+            </div>
+        </article>
+
+        <article class="product-card" id="ginger">
+            <div class="product-photo image-reveal">
+                <img src="images/tea3.jpg" alt="姜茶" loading="lazy">
+            </div>
+            <div class="product-copy">
+                <div class="product-no reveal">03 / GINGER TEA</div>
+                <h2 class="display reveal" data-delay="1">姜茶</h2>
+                <div class="tagline reveal" data-delay="2">温暖的辛香</div>
+                <p class="reveal" data-delay="2">微辛生姜与蜂蜜菊花相遇，暖胃，也暖心</p>
+                <button class="detail-link reveal" data-delay="3" data-product="ginger">EXPLORE THE FLAVOUR <b>↗</b></button>
+            </div>
+        </article>
+
+        <article class="product-card" id="apple">
+            <div class="product-photo image-reveal">
+                <img src="images/tea4.jpg" alt="苹果红茶" loading="lazy">
+            </div>
+            <div class="product-copy">
+                <div class="product-no reveal">04 / APPLE BLACK TEA</div>
+                <h2 class="display reveal" data-delay="1">苹果红茶</h2>
+                <div class="tagline reveal" data-delay="2">清脆爽口</div>
+                <p class="reveal" data-delay="2">苹果清甜融入红茶回甘，入口清脆，余味干净</p>
+                <button class="detail-link reveal" data-delay="3" data-product="apple">EXPLORE THE FLAVOUR <b>↗</b></button>
+            </div>
+        </article>
+    </main>
+
+    <div class="product-modal">
+        <button class="modal-close" aria-label="Close">×</button>
+        <div class="modal-inner">
+            <img src="images/tea1.jpg" alt="">
+            <div>
+                <div class="eyebrow">A closer taste</div>
+                <h3 class="display"></h3>
+                <div class="modal-tag"></div>
+                <p class="modal-desc"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+                (() => {
+                    const h = document.querySelector('.site-header');
+                    const uh = () => h?.classList.toggle('scrolled', scrollY > 24);
+                    addEventListener('scroll', uh, { passive: true });
+                    uh();
+
+                    const io = new IntersectionObserver(es => es.forEach(e => {
+                        if (e.isIntersecting) {
+                            e.target.classList.add('in-view');
+                            io.unobserve(e.target);
+                        }
+                    }), { threshold: .13, rootMargin: '0px 0px -7% 0px' });
+                    document.querySelectorAll('.reveal,.image-reveal').forEach(e => io.observe(e));
+
+                    const dot = document.querySelector('.cursor-dot');
+                    if (dot && matchMedia('(pointer:fine)').matches) {
+                        addEventListener('pointermove', e => {
+                            dot.style.left = e.clientX + 'px';
+                            dot.style.top = e.clientY + 'px';
+                        });
+                    }
+                })();
+    </script>
+
+    <script>
+                const details = {
+                    citrus: ['橘茶', '阳光与果香', '以清亮柑橘调和茶汤，入口明亮，尾韵清爽。'],
+                    latte: ['拿铁', '茶与奶的完美交融', '厚乳与茶香层层叠合，绵密顺滑，温柔悠长。'],
+                    ginger: ['姜茶', '温暖的辛香', '微辛生姜与蜂蜜菊花相遇，暖胃，也暖心。'],
+                    apple: ['苹果红茶', '清脆爽口', '苹果清甜融入红茶回甘，入口清脆，余味干净。']
+                };
+
+                const modal = document.querySelector('.product-modal');
+
+                document.querySelectorAll('[data-product]').forEach(b => b.addEventListener('click', () => {
+                    let d = details[b.dataset.product],
+                        card = document.getElementById(b.dataset.product);
+                    modal.querySelector('img').src = card.querySelector('img').src;
+                    modal.querySelector('img').alt = d[0];
+                    modal.querySelector('h3').textContent = d[0];
+                    modal.querySelector('.modal-tag').textContent = d[1];
+                    modal.querySelector('.modal-desc').textContent = d[2];
+                    modal.classList.add('open');
+                    document.body.style.overflow = 'hidden';
+                }));
+
+                function closeModal() {
+                    modal.classList.remove('open');
+                    document.body.style.overflow = '';
+                }
+
+                modal.querySelector('.modal-close').addEventListener('click', closeModal);
+                modal.addEventListener('click', e => {
+                    if (e.target === modal) closeModal();
+                });
+                addEventListener('keydown', e => {
+                    if (e.key === 'Escape') closeModal();
+                });
+    </script>
+</body>
+</html>

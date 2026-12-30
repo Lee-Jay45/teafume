@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>寻茶室 | Teafume</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+
+        :root {
+            --ink: #18251f;
+            --muted: #68736b;
+            --cream: #f5f2e9;
+            --paper: #fbfaf6;
+            --sage: #a8b39b;
+            --deep: #263b31;
+            --line: rgba(24,37,31,.16);
+            --serif: "Noto Serif SC", Georgia, serif;
+            --sans: "DM Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            overflow-x: hidden;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+        }
+
+        .site-header {
+            position: fixed;
+            z-index: 50;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 82px;
+            padding: 0 5.5vw;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background .5s, border-color .5s, backdrop-filter .5s;
+            border-bottom: 1px solid transparent;
+            background: #FFFFFF;
+        }
+
+            .site-header.scrolled {
+                background: #FFFFFF;
+                backdrop-filter: none;
+                border-color: transparent;
+            }
+
+        .logo img {
+            width: 118px;
+            max-height: 48px;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+        .nav-img-list {
+            display: flex;
+            align-items: center;
+            gap: clamp(20px, 3vw, 48px);
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+            .nav-img-list img {
+                height: 23px;
+                width: auto;
+                transition: transform .35s, opacity .35s;
+                opacity: .76;
+            }
+
+            .nav-img-list a:hover img {
+                transform: translateY(-4px) scale(1.08);
+                opacity: 1;
+            }
+
+        .eyebrow {
+            font-size: 11px;
+            letter-spacing: .24em;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .serif,
+        .display {
+            font-family: var(--serif);
+            font-weight: 500;
+            letter-spacing: -.055em;
+        }
+
+        .display {
+            letter-spacing: -.065em;
+            line-height: 1.02;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translate3d(0, 48px, 0);
+            filter: blur(9px);
+            transition: opacity .9s cubic-bezier(.16,1,.3,1), transform 1.05s cubic-bezier(.16,1,.3,1), filter 1s;
+        }
+
+            .reveal.in-view {
+                opacity: 1;
+                transform: none;
+                filter: blur(0);
+            }
+
+            .reveal[data-delay="1"] {
+                transition-delay: .12s;
+            }
+
+            .reveal[data-delay="2"] {
+                transition-delay: .24s;
+            }
+
+            .reveal[data-delay="3"] {
+                transition-delay: .36s;
+            }
+
+        .image-reveal {
+            overflow: hidden;
+            clip-path: inset(12% 8% 12% 8% round 2px);
+            transition: clip-path 1.25s cubic-bezier(.16,1,.3,1);
+        }
+
+            .image-reveal.in-view {
+                clip-path: inset(0 0 0 0 round 2px);
+            }
+
+            .image-reveal img {
+                transform: scale(1.16);
+                transition: transform 1.6s cubic-bezier(.16,1,.3,1);
+                will-change: transform;
+            }
+
+            .image-reveal.in-view img {
+                transform: scale(1);
+            }
+
+        .kicker-line {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+            .kicker-line:before {
+                content: "";
+                width: 42px;
+                height: 1px;
+                background: currentColor;
+                opacity: .55;
+            }
+
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            border-block: 1px solid var(--line);
+            padding: 17px 0;
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: .22em;
+        }
+
+            .marquee span {
+                display: inline-block;
+                padding-left: 100%;
+                animation: marquee 24s linear infinite;
+            }
+
+        @keyframes marquee {
+            to {
+                transform: translateX(-100%);
+            }
+        }
+
+        .cursor-dot {
+            position: fixed;
+            z-index: 100;
+            pointer-events: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--sage);
+            mix-blend-mode: multiply;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+        }
+
+        body:hover .cursor-dot {
+            opacity: 1;
+        }
+
+        @media (max-width: 760px) {
+            .site-header {
+                height: 68px;
+                padding: 0 22px;
+            }
+
+            .logo img {
+                width: 94px;
+            }
+
+            .nav-img-list {
+                gap: 15px;
+            }
+
+                .nav-img-list img {
+                    height: 17px;
+                }
+
+            .cursor-dot {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *:before, *:after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+                filter: none;
+            }
+
+            .image-reveal {
+                clip-path: none;
+            }
+
+                .image-reveal img {
+                    transform: none;
+                }
+        }
+
+        .store-hero {
+            height: 100vh;
+            min-height: 680px;
+            position: relative;
+            background: var(--deep);
+            color: var(--cream);
+            overflow: hidden;
+            display: flex;
+            align-items: end;
+            padding: 0 8vw 12vh;
+        }
+
+            .store-hero:before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(90deg, rgba(17,27,21,.68), transparent 75%), linear-gradient(0deg, rgba(17,27,21,.5), transparent 70%);
+                z-index: 1;
+            }
+
+        .store-hero-photo {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+            .store-hero-photo img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                opacity: .66;
+                transform: scale(1.12);
+                animation: slowZoom 18s ease-in-out infinite alternate;
+            }
+
+        @keyframes slowZoom {
+            to {
+                transform: scale(1.02) translate3d(-1%, 1%, 0);
+            }
+        }
+
+        .store-hero-copy {
+            position: relative;
+            z-index: 2;
+        }
+
+        .store-hero h1 {
+            font-size: clamp(65px, 12vw, 160px);
+            margin: 24px 0;
+        }
+
+        .store-hero p {
+            font-family: var(--serif);
+            font-size: 19px;
+            line-height: 2;
+            color: #e1e5dc;
+        }
+
+        .hero-coordinate {
+            position: absolute;
+            right: 8vw;
+            bottom: 13vh;
+            z-index: 2;
+            font-size: 10px;
+            letter-spacing: .2em;
+            writing-mode: vertical-rl;
+        }
+
+        .store-intro {
+            padding: 15vh 10vw;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8vw;
+            align-items: center;
+            background: var(--cream);
+        }
+
+        .store-logo {
+            font-family: var(--serif);
+            font-size: clamp(34px, 4vw, 56px);
+            font-weight: 600;
+            letter-spacing: -.04em;
+            color: var(--ink);
+            line-height: 1;
+            margin-bottom: 28px;
+        }
+
+        .store-intro h2 {
+            font-size: clamp(38px, 5vw, 70px);
+            margin: 20px 0;
+        }
+
+        .store-intro p {
+            font-family: var(--serif);
+            font-size: 19px;
+            line-height: 2.1;
+            color: var(--muted);
+        }
+
+        .intro-side {
+            border-left: 1px solid var(--line);
+            padding: 30px 0 30px 45px;
+            font-size: 12px;
+            letter-spacing: .18em;
+            color: var(--muted);
+            line-height: 2.4;
+        }
+
+        .destination {
+            min-height: 100vh;
+            position: relative;
+            display: grid;
+            grid-template-columns: .8fr 1.2fr;
+            gap: 7vw;
+            align-items: center;
+            padding: 13vh 8vw;
+            scroll-margin-top: 70px;
+        }
+
+            .destination:nth-child(even) {
+                background: #eeeee6;
+            }
+
+        .destination-copy {
+            position: relative;
+            z-index: 2;
+        }
+
+        .destination h2 {
+            font-size: clamp(48px, 7vw, 96px);
+            margin: 20px 0;
+        }
+
+        .destination .location {
+            font-size: 11px;
+            letter-spacing: .2em;
+            color: #879184;
+            margin: 0 0 22px;
+        }
+
+        .destination p {
+            font-family: var(--serif);
+            font-size: 18px;
+            line-height: 2.1;
+            color: var(--muted);
+            max-width: 390px;
+        }
+
+        .destination-visual {
+            height: min(68vh, 690px);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .destination-visual img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform 1.5s cubic-bezier(.16,1,.3,1);
+            }
+
+            .destination-visual:hover img {
+                transform: scale(1.055);
+            }
+
+            .destination-visual:after {
+                content: attr(data-no);
+                position: absolute;
+                left: 20px;
+                bottom: 10px;
+                color: white;
+                font-size: clamp(60px, 10vw, 140px);
+                font-family: var(--serif);
+                opacity: .75;
+                line-height: 1;
+            }
+
+        .destination:nth-child(odd) .destination-visual {
+            order: -1;
+        }
+
+        .store-footer {
+            background: var(--deep);
+            color: var(--cream);
+            padding: 13vh 8vw;
+        }
+
+            .store-footer h2 {
+                font-size: clamp(50px, 8vw, 110px);
+                margin: 20px 0;
+            }
+
+            .store-footer a {
+                border-bottom: 1px solid rgba(255,255,255,.5);
+                padding-bottom: 12px;
+                font-size: 11px;
+                letter-spacing: .16em;
+            }
+
+        @media (max-width: 760px) {
+            .store-hero {
+                min-height: 80vh;
+                padding: 0 25px 12vh;
+            }
+
+                .store-hero h1 {
+                    font-size: 18vw;
+                }
+
+                .store-hero p {
+                    font-size: 16px;
+                }
+
+            .hero-coordinate {
+                right: 20px;
+                bottom: 12vh;
+            }
+
+            .store-intro {
+                padding: 100px 25px;
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+
+            .intro-side {
+                padding: 20px 0 0;
+                border-left: 0;
+                border-top: 1px solid var(--line);
+            }
+
+            .destination {
+                padding: 100px 25px;
+                min-height: auto;
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+                .destination:nth-child(odd) .destination-visual {
+                    order: 0;
+                }
+
+                .destination h2 {
+                    font-size: 14vw;
+                }
+
+            .destination-visual {
+                height: 54vh;
+            }
+
+            .store-footer {
+                padding: 100px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a class="logo" href="index.html"><img src="images/logo.png" alt="Teafume"></a>
+        <nav>
+            <ul class="nav-img-list">
+                <li><a href="brand.html"><img src="images/brand.png" alt="Brand"></a></li>
+                <li><a href="product.html"><img src="images/product.png" alt="Product"></a></li>
+                <li><a href="store.html"><img src="images/store.png" alt="Store"></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="cursor-dot"></div>
+
+    <section class="store-hero">
+        <div class="store-hero-photo">
+            <img src="images/ydltskn.jpg" alt="Teafume 托斯卡纳茶室">
+        </div>
+        <div class="store-hero-copy">
+            <div class="eyebrow reveal" style="color:#dce4d8">Teafume destinations · 01 / 03</div>
+            <h1 class="display reveal" data-delay="1">寻一处茶室。</h1>
+            <p class="reveal" data-delay="2">在世界的不同角落，<br>为一杯茶留出慢下来的时间。</p>
+        </div>
+        <div class="hero-coordinate">36° EAST · A PLACE TO PAUSE</div>
+    </section>
+
+    <section class="store-intro">
+        <div>
+            <div class="store-logo reveal">Teafume</div>
+            <div class="eyebrow reveal">Tea rooms / 寻茶室</div>
+            <h2 class="display reveal" data-delay="1">城市很大，<br>茶室很安静。</h2>
+        </div>
+        <div>
+            <p class="reveal">在城市里找寻适宜的落脚点，构筑一间间灵感茶室。</p>
+            <p class="reveal" data-delay="1">无论你什么时候路过，都可以走进来，坐一会儿，小憩一下，喝杯茶。</p>
+            <div class="intro-side reveal" data-delay="2">A QUIET CORNER<br>A WARM CUP<br>YOUR OWN MOMENT</div>
+        </div>
+    </section>
+
+    <section class="destination" id="tuscany">
+        <div class="destination-copy">
+            <div class="eyebrow reveal">01 — ITALY</div>
+            <h2 class="display reveal" data-delay="1">茶室<br>托斯卡纳。</h2>
+            <div class="location reveal" data-delay="2">意大利 · 托斯卡纳</div>
+            <p class="reveal" data-delay="2">暖墙、蓝门与藤蔓之间，藏着一间安静的东方茶室。</p>
+        </div>
+        <div class="destination-visual image-reveal" data-no="01">
+            <img src="images/ydltskn.jpg" alt="意大利托斯卡纳 Teafume 茶室" loading="lazy">
+        </div>
+    </section>
+
+    <section class="destination" id="croatia">
+        <div class="destination-copy">
+            <div class="eyebrow reveal">02 — CROATIA</div>
+            <h2 class="display reveal" data-delay="1">茶沏<br>克罗地亚。</h2>
+            <div class="location reveal" data-delay="2">克罗地亚</div>
+            <p class="reveal" data-delay="2">旧石墙与拱门之下，时间慢下来，茶香也慢下来。</p>
+        </div>
+        <div class="destination-visual image-reveal" data-no="02">
+            <img src="images/kldy.jpg" alt="克罗地亚 Teafume 茶室" loading="lazy">
+        </div>
+    </section>
+
+    <section class="destination" id="loire">
+        <div class="destination-copy">
+            <div class="eyebrow reveal">03 — FRANCE</div>
+            <h2 class="display reveal" data-delay="1">茶域<br>卢瓦尔河谷。</h2>
+            <div class="location reveal" data-delay="2">法国 · 卢瓦尔河谷</div>
+            <p class="reveal" data-delay="2">石墙、蓝门与花园小径，像走进一杯清茶的呼吸里。</p>
+        </div>
+        <div class="destination-visual image-reveal" data-no="03">
+            <img src="images/fglwehg.jpg" alt="法国卢瓦尔河谷 Teafume 茶室" loading="lazy">
+        </div>
+    </section>
+
+    <section class="store-footer">
+        <div class="eyebrow reveal">Your next pause is waiting</div>
+        <h2 class="display reveal" data-delay="1">Come in.<br>Stay a little.</h2>
+        <a class="reveal" data-delay="2" href="product.html">EXPLORE THE TEA MENU ↗</a>
+    </section>
+
+    <script>
+                (() => {
+                    const h = document.querySelector('.site-header');
+                    const uh = () => h?.classList.toggle('scrolled', scrollY > 24);
+                    addEventListener('scroll', uh, { passive: true });
+                    uh();
+
+                    const io = new IntersectionObserver(es => es.forEach(e => {
+                        if (e.isIntersecting) {
+                            e.target.classList.add('in-view');
+                            io.unobserve(e.target);
+                        }
+                    }), { threshold: .13, rootMargin: '0px 0px -7% 0px' });
+                    document.querySelectorAll('.reveal,.image-reveal').forEach(e => io.observe(e));
+
+                    const dot = document.querySelector('.cursor-dot');
+                    if (dot && matchMedia('(pointer:fine)').matches) {
+                        addEventListener('pointermove', e => {
+                            dot.style.left = e.clientX + 'px';
+                            dot.style.top = e.clientY + 'px';
+                        });
+                    }
+
+                    document.querySelectorAll('[data-parallax]').forEach(el => {
+                        let s = +(el.dataset.parallax || .1);
+                        const m = () => {
+                            let r = el.getBoundingClientRect();
+                            el.style.setProperty('--py', (-(r.top + r.height / 2 - innerHeight / 2) * s) + 'px');
+                        };
+                        addEventListener('scroll', m, { passive: true });
+                        m();
+                    });
+                })();
+    </script>
+</body>
+</html>
